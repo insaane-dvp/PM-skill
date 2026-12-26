@@ -147,6 +147,9 @@ gate.
 - Local stack: only the services the tests need (ask why for each); list running containers first (other projects'
   containers come back with the runtime); at release stop the runtime the way the profile says. Never a command that
   kills a VM other panels share (on Windows `wsl --shutdown`, `wsl -t`).
+- Windows with WSL: RAM short and no run in `scripts/coda.sh stato` → `scripts/libera_wsl.sh` before pausing a panel or
+  closing anything. WSL keeps the files its tests read as cache (6.9 GB seen); the script gives it back in about 30 s
+  and stops nothing, so any panel may run it.
 - Chrome: one per panel that walks, on a port the PM assigns from the profile's list, own `--user-data-dir`; the panel
   checks the port's owner before any CDP command and closes its Chrome by its own PID. No free port → the walk
   waits. To free memory the PM asks a panel to close its own Chrome; the owner's default-profile Chrome is never
@@ -194,6 +197,7 @@ panel fixes test-first and re-queues.
 | a time from `gh` | UTC; Rome = UTC+1 (+2 in summer) |
 | a script gets 403 «error code 1010» | Cloudflare blocks python-urllib's User-Agent: set one |
 | Serena hangs >2 min | own pyright tree, then own TS tree, then Serena's API in a separate process, then `/mcp` by the owner |
+| RAM short on Windows, `vmmemWSL` at several GB, no container and no suite running | WSL's file cache, not a run: `scripts/libera_wsl.sh` |
 | a panel's Chrome freezes | a heavy run beside it (a suite, the container VM): pause the walk, let the run end |
 
 ## Messages

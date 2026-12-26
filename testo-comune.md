@@ -62,6 +62,8 @@ SHARED MACHINE AND QUEUES
   pnpm install, Serena CLI index, a push whose hook runs suites) <GB from the profile>; `locale` (container/Supabase
   stack, one at a time) <GB>; `giro` (a browser walk for its whole length, one at a time) <GB>. The script waits up
   to 30 min; «NON PRESO» → SERVE to the PM.
+- RAM short on Windows: `bash ~/.claude/skills/pm-pannelli/scripts/libera_wsl.sh` first (WSL's file cache, back in about
+  30 s, stops nothing), then `coda.sh prendi`; still short → SERVE to the PM.
 - Local stack: only the services your tests need; list running containers first; at the end stop it, stop the
   container runtime as <how the profile says>, then `coda.sh lascia`. Never a command that kills a VM other panels
   share<, e.g. on Windows wsl --shutdown / wsl -t>.
