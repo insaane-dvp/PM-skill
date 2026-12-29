@@ -28,5 +28,8 @@ echo "$out" | grep -q '^fix/12-window · idle da 0 min · +1 -0 da main · windo
 echo "$out" | grep -q '«Same name» aperta da 11 min' || bad "the table says how long ago each session opened: $out"
 echo "$out" | grep -q '^2 sessioni aperte' || bad "closed sessions and other projects are left out: $out"
 out="$(run window)"; echo "$out" | grep -q 'WINDOW · the question' || bad "the question is found under a later short line: $out"
+echo "$out" | grep -q 'sta ancora scrivendo' && bad "an idle panel has finished writing: $out"
+sed -i 's/"status": "idle"/"status": "busy"/' "$T/s/1.json"
+out="$(run window)"; echo "$out" | head -1 | grep -q 'sta ancora scrivendo' || bad "a busy panel may not have written its question yet: $out"
 out="$(run wt-nothing)"; [ $? = 1 ] && echo "$out" | grep -q 'nessuno' || bad "an unknown word says so: $out"
 [ $fail = 0 ] && echo ok; exit $fail

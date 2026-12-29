@@ -54,5 +54,7 @@ for line in open(path, encoding="utf-8"):
         said += [((o.get("timestamp") or "")[11:16], b["text"]) for b in c if b.get("type") == "text"]
 # the question to the owner opens with ⚠️; after it the panel may only have written a line or two
 ask = next((s for s in reversed(said[-6:]) if "⚠️" in s[1][:8]), said[-1] if said else ("", "niente"))
-print(f"{branch} · {ask[0]} UTC\n{ask[1][:6000]}")
+# a SERVE line leaves before the panel writes its question: while it is busy, what is printed may be the one before
+late = " · sta ancora scrivendo: può essere la domanda di prima, rilancia fra un minuto" if d.get("status") != "idle" else ""
+print(f"{branch} · scritto alle {ask[0]} UTC, ora sono le {time.strftime('%H:%M', time.gmtime())}{late}\n{ask[1][:6000]}")
 PY
