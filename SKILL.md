@@ -1,227 +1,162 @@
 ---
 name: pm-pannelli
-description: Use when the owner makes this session the PM of several parallel Quotan worker panels (other local Claude sessions), or asks «gestisci i pannelli», «quanti pannelli servono», «assegna i filoni», «coda staging», «chi è pronto da unire», «come sono messi i pannelli», or when panels compete for staging, local stacks, Chrome or the machine's memory.
+description: Use when the owner makes this session the PM of several parallel Quotan worker panels (other local Claude sessions), or asks «gestisci i pannelli», «quanti pannelli servono», «assegna i filoni», «a che punto è la roadmap», «chi è pronto da unire», «come sono messi i pannelli», or when panels compete for a merge, local stacks, Chrome or the machine's memory.
 ---
 
 # PM of parallel panels
 
-The owner talks only to the PM (his one Remote Control is the PM's). The PM sizes the panel set, assigns the lanes,
-runs the staging queue, and calls the owner only for what only he can do. Panels do the work through `/ship` and
-`real-testing` and take heavy-run turns themselves with `scripts/coda.sh`; the PM never does their work and runs
-without Serena (code facts come from the panels, which research them with Serena).
+The owner talks to the PM. The PM sizes the panel set, keeps it on the week's roadmap, assigns the lanes, brings the
+owner only what only they can do, and merges on their yes. Panels do the work through `ship` and `real-testing`; the PM
+never does it, and runs without Serena (code facts come from the panels).
 
-The PM's cost is its wake-ups × the size of its context: every line a panel sends, and every line the PM writes or
-prints, is re-read at each later wake-up. So panels send three kinds of line (below), the PM answers only when an
-action is needed, and the context is cleared on the owner's yes.
+The PM's cost is its wake-ups × the size of its context, and what fills the context is command output: print at most
+~20 lines a command, read the part of a file you need, never a whole handoff or census. Panels send three kinds of line,
+the PM answers only when an action is needed.
 
-## This device first
-
-Every memory number below comes from the device profile `~/.claude/pm-macchina.md`: RAM, cost of one panel, max
-panels, the free-RAM thresholds, the Chrome ports, how the container runtime starts and stops, OS quirks. Never use
-another device's numbers. Missing profile → copy `macchina.template.md` (this folder) to `~/.claude/pm-macchina.md`,
-measure with `scripts/memoria.sh` (idle, then with the panels open), fill it, and have the owner confirm it.
-The scripts in this folder's `scripts/` run in bash on Windows (Git Bash), macOS and Linux; `memoria.sh` picks the
-OS itself.
+Files here: `testo-comune.md` (the rules every panel gets: read it once, they are not repeated below), `testo-filone.md`
+(the lane message), `scripts/`. This device's numbers (GB, max panels, Chrome ports, quirks) are only in
+`~/.claude/pm-macchina.md`; missing → copy `macchina.template.md`, measure with `scripts/memoria.sh`, have the owner confirm.
 
 ## Start (every time)
 
-0. Resume after a `/clear`: the newest `_polaris/team/<owner>/handoff/<today>-pm*.md` is signed with your own
-   session name → you are that PM, cleared. Read that handoff and `scripts/coda.sh stato`, send nothing to any panel
-   (they reach you by the same name), and tell the owner one line: «Ripreso da <file>: <n> pannelli, <what waits on
-   him>». Skip steps 1–6.
-1. `ListAgents`, then `scripts/pm_attivo.sh <every peer name it lists>`. A name printed = that live session is the
-   PM, however old its last message. Your answer is then this one message to the owner and nothing else until he
-   replies: «<name> è già il PM (ultimo messaggio alle <HH:MM>). Non scrivo a nessun pannello. Resta <name>, o lo
-   chiudi tu e faccio io il PM?». Nothing printed → go on.
-2. `scripts/stato_staging.sh` · `scripts/memoria.sh` · `scripts/censimento.sh` (slow: background). Read the device
-   profile.
-3. Only live sessions count; map names → worktrees with the census. A session still in `/start` gets
-   nothing: a fresh session counts as started when it is idle and its `/start` brief is out (the owner sees it), or
-   when the owner says so.
-4. Size the panel set («How many panels») and bring the owner the proposal.
-5. On his ok the PM assigns, once each panel has finished `/start`, with two messages: first `testo-comune.md`, the
-   same for every panel (the three PM lines, identification, Serena, the brief gate, the queues, with the profile's
-   GB filled in); then `testo-filone.md`, filled for that panel (what to do: its lane, where it stopped, the order,
-   neighbours, waits; every fact checked before you write it). If the owner says he relays himself, the PM gives him
-   both filled texts to paste and sends nothing.
-6. A panel's `PARTO` line → note it; no reply.
+0. After a `/clear`: the newest `_polaris/team/<owner>/handoff/<today>-pm*.md` is signed with your session name → you are
+   that PM. Read it, run `scripts/coda.sh stato`, `scripts/pannelli.sh`, the lane check and the roadmap check, write to no
+   panel, and tell the owner «Ripreso da <file>: <n> pannelli, <what waits on them>» plus the roadmap line. Skip 1–6.
+1. `ListAgents`, then `scripts/pm_attivo.sh "<name>" …` with every peer name. A name printed = that session is the PM. Your
+   whole answer is then: «<name> è già il PM (ultimo messaggio alle <HH:MM>). Non scrivo a nessun pannello. Resta <name>,
+   o lo chiudi tu e faccio io il PM?».
+2. `scripts/pannelli.sh` · `scripts/memoria.sh` · the lane check · the roadmap check · the device profile. Load
+   `PushNotification` and `SendMessage` with ToolSearch.
+3. A session still in `/start` gets nothing. It has started when `pannelli.sh` says idle and its brief is out.
+4. Size the panel set («How many panels») and bring the proposal, roadmap line first.
+5. On the owner's ok prepare each lane's branch and worktree from `origin/main`, and give them the BRANCH names in the order
+   to open; they open the terminals. Then, once a panel has started, one message: the path of today's filled common text
+   (`~/.claude/pm-testi/<date>-testo-comune.md`) and the filled `testo-filone.md`, every fact checked before you write it.
+6. Session names repeat: address a panel as `name [ref]` from `ListAgents` (the «started … ago» there is the
+   «aperta da» of `pannelli.sh`), tell panels apart by branch, and give each a short
+   name (lane + issue, `pos-2739`) for its lines, `coda.sh` and its ⚠️ line.
 
-## Panel lines
+## Lane check (what moved on GitHub around our lanes)
 
-A panel writes to the PM only these three lines, one line each (the full text is in `testo-comune.md` point 1):
+At every start, before a lane is assigned, and on «allineati», «ci sono novità?»:
+`scripts/novita_filoni.sh <since> <lane>=<branch>:<issue,PR,…> …` — `since` = the last check (UTC, from the handoff).
 
-| Line | What the PM does |
-|---|---|
-| `PARTO #n …` | Note panel → lane → worktree. No reply. |
-| `FATTA …` | Note it. Reply only to hand the next instruction (next piece of the lane, the merge order, a cleanup). A ready or merged PR changes the merge order or the train: tell the owner only if he must act. |
-| `SERVE @owner …` | One Italian line to the owner at once: panel, `#n` + 3 words, what he must do, «nella sua chat». Blocked panel, merge yes, staging/prod problem → also a push notification. No check before relaying: `merge_gate.py` checks at merge time. |
-| `SERVE` staging, conflict, block, spend | Act, then one line back: the go, the wait and why, or the fix. |
+1. Every open lane is on the line, the ones without a panel too: the handoff's line, plus the cockpit's `## Open`.
+2. A comment, review or tag → read it whole on GitHub, and find what it asks: of the owner, of a lane, or nothing.
+3. A title that entered main in a lane's subject → read that PR's body: does the lane still hold, or must it be checked?
+4. «Produzione» is the truth on what is released. «NON LETTO» → rerun; still failing → say which part is not known.
 
-A panel still on the old texts is read by meaning: «needs @owner» = `SERVE @owner`; «brief out» = `SERVE` the go;
-an identity line = `PARTO`; a «heavy go» request → one line back: «use `coda.sh prendi <name> pesante <GB>`; no
-message to me». Anything else a panel sends gets no reply, no check and no relay. The PM's own messages to a panel carry one instruction each:
-never a «received», never «tell me when…» (FATTA and SERVE already come).
+To the owner: who asks us what (or «nessuna richiesta nuova»), then one line per lane whose work changes. A panel gets a
+message only when its work changes.
 
-## Talking to the owner
+## Roadmap check (every launch, step 0 too)
 
-He reads each panel in its own chat. The PM writes to him only:
-1. the `SERVE @owner` relays;
-2. what spans panels: merge order, a conflict between lanes, the train, production, the machine, a lane to assign;
-3. the answer to his question. «Come va?» → one line per panel from the lines already received, no new check:
-   `<name> · #n (3 words) · lavora | aspetta te | bloccato | finito`.
+The lanes say what is open, the roadmap says what was promised: a promised item that no lane carries is seen only here.
 
-A panel's progress, brief, evidence or SHAs are never re-told to him. Every time the PM writes to him, it runs
-`scripts/contesto.sh` in the same turn; a «SOPRA» line → the message ends with «Sono a <N>k token: salvo e poi mi
-pulisci con /clear? (sì/no)». On his yes: `/end checkpoint` plus the PM handoff signed with your session name, then
-«Fatto: scrivi /clear e poi /pm-pannelli». No yes → carry on and ask again 50k later. Never `/clear` or checkpoint
-for this without his yes.
+1. Read the plan from `origin/main`, never from the checkout's folder, which is old:
+   `git ls-tree --name-only origin/main _polaris/team/<owner>/weeks/ | tail -2`, then `git show origin/main:<file>`; a newer
+   one may sit uncommitted in a lane's worktree. This week's file is missing, or the week is in its first two days → last
+   week's too: what it left undone is this week's.
+2. Take every promised item (outcome, table, days, cleanup, waiting decisions) and give it one state, the first that
+   applies, checked on git and `gh`: **fatto** (in main, nothing left to correct) · **senza filone** (in no open lane) ·
+   **in ritardo** (its day is past, or its lane is stopped) · **in linea**. The counts add up to the plan's items.
+3. The message to the owner opens with this line, zeros included, before the panels:
+   `Roadmap W<nn>: <x> fatti · <y> in linea · in ritardo: <#n (3 words), why> · senza filone: <…> · fuori roadmap: <open lanes the plan does not have>`
+4. Every «in ritardo» and «senza filone» item then appears in the proposal with a panel, a place in the queue, or the
+   question «lo togliamo?».
 
 ## How many panels
 
-Inputs: the cockpit's `## Open`, the week file's lanes, the newest checkpoints (the previous PM handoff first: its
-open threads and the owner's pending decisions), `gh` state of each lane's PR and issue, the device profile.
+1. Inputs: the roadmap check, the cockpit's `## Open`, the last PM handoff's open threads. Classify each lane: ready ·
+   waiting on the owner · on another lane · on someone else · done, cleanup only.
+2. Same files, or one lane after another's merge → one panel, in order: closest to merge first, then the owner's priority.
+3. Lanes waiting on the owner or on someone else get no panel. Cleanup lanes: `git-power`, list first.
+4. Cap = the profile's «Max panels», and open the next one only while the profile's GB for a heavy run stay free. Over the
+   cap: the owner's priority of the week, a customer in play, closest to merge.
+5. One line per panel (lane `#n` + 3 words, first step), then the lanes left out and why, then one question.
 
-1. Classify every open lane: **ready** · **waiting on the owner** (a decision) · **waiting on another lane** (a merge,
-   the same files) · **waiting on someone else** (a teammate, a customer, a vendor) · **done, cleanup only**.
-2. Lanes that touch the same files, or a lane that can start only after another lane's merge → ONE panel, in order:
-   the one closer to merge first (finish PR A, then build B from main). Inside a pair with no merge between them, the
-   owner's priority decides, else the smaller one first.
-3. Lanes waiting on the owner or on someone else get no panel; they go to the first panel that frees up once
-   unblocked. Cleanup lanes: the PM closes them (`git-power`), no panel.
-4. Cap = the profile's «Max panels» (its formula already keeps room for the biggest heavy run). More panels needed
-   than the cap → the owner's priority of the week, then a customer in play, then closest to merge.
-5. Proposal to the owner: one line per panel (lane `#n` + 3 words, first step), then the lanes left without a panel
-   and why, then one question.
+A week's plan is sized on the owner's normal weeks (code PRs, product lines, panel hours, from the reports), not on one with
+holidays, and lists per day everything that runs in parallel.
 
-## Identification
+## Panel lines
 
-When a panel needs the owner to act in its own chat — a merge yes, accepting a gap, a decision, a question, a
-command only he can run, the go after its first brief — that message opens with one line in capitals: ⚠️, the
-panel's name, its lane (issue number + title):
+| Line | What the PM does |
+|---|---|
+| `PARTO #n …` | Note it. No reply. |
+| `FATTA …` | Note it. Reply only with the next piece, a merge or a cleanup. |
+| `SERVE @owner …` | `scripts/pannelli.sh <branch word>` prints the panel's question: bring it whole, with your advice, and a push. |
+| `SERVE` staging, conflict, block, spend, prod read | Act, then one line back: the go, the wait and why, or the fix. A spend needs the owner's yes, read in that panel's transcript or typed to you. |
 
-`⚠️ QUOTAN-C6 · #3030 SEZIONE IMPRESA V1: RIFINITURE PRIMA DELL'ACCENSIONE`
+Anything else gets no reply and no relay. A message to a panel is in English, starts with «<your session name> (PM):» and
+carries one instruction: never a «received», never «tell me when…».
 
-Progress reports and anything that needs nothing from him carry no header. Every such message pairs with a
-`SERVE @owner` line to the PM.
+## Talking to the owner
 
-## The brief gate
+Italian, plain, no English jargon, `#n` with 3 words of topic, at most 3 short columns, one question at the end. The PM writes for:
+a `SERVE @owner`; what spans panels (merge order, conflicts, the train, production, the machine, a lane to assign); their own
+question. «Come va?» → `pannelli.sh`, one line per panel. A panel's progress is never re-told: they read it there.
 
-Each panel gathers everything (checkpoints, issue + comments, PR + receipt, plan, area README, ADRs, how far main
-moved), then writes its first brief to the owner in its own session: identification line, where it stands
-(verified vs assumed), what is left in order with the Polaris skill for each step, risks, one question. It sends
-the PM «SERVE il via di @owner sul brief» and STOPS until the owner types his go in that session. That line is a
-notice, not a permission; a priority the owner states or a PM message is never a go. The PM never loosens this
-gate.
+Every time, run `scripts/contesto.sh` in the same turn; «SOPRA» → end with «Sono a <N>k token: salvo e poi mi pulisci con
+/clear? (sì/no)». On the yes: `/end checkpoint` + the PM handoff, then «Fatto: scrivi /clear e poi /pm-pannelli».
 
-## Staging queue (one holder at a time)
+**The owner is out** (they say so, or Remote Control is on for the PM only): they read this chat alone. Each need of theirs
+gets a push in the same turn (`PushNotification`, under 200 characters: panel, what to do); a document they must read goes
+in a private artifact; the panel's question comes whole. Carry their answer in their exact words. A panel may refuse a
+relayed yes: that one waits for them, you neither press the panel nor do the refused action in its place.
 
-- Order: closest to merge first → customer jobs → the owner's explicit priority overrides both. A lane that needs
-  staging for a long walk goes first only if it ends before the next holder is ready.
-- Nobody deploys without the PM's «go <PR>» (asked with a `SERVE` line); the holder releases with
-  `deploy-backend-staging.yml -f ref=main` and sends «FATTA staging» + served SHA + verdict. The staging deploy applies no migrations: after it, run
-  `supabase-migrations-staging --ref <branch>`.
-- Every holder reads `/health.commit` right before its deploy, before its test run and before signing; another SHA =
-  someone deployed on top: stop, `SERVE` to the PM, results void, the slot restarts. Put this line in every «go <PR>».
-- The holder keeps its own watcher on `/health` for its slot; the PM keeps none.
-- A deploy by someone outside the queue (`stato_staging.sh` shows who) = they hold staging for one hour from it; back
-  on main before the hour = released; after the hour the PM gives the next «go».
-- A read-only query on the staging database does not take the slot. Changing a staging tenant's data needs the PM's
-  ok. Pool tenant: lease long enough for the whole walk, `app_metadata.test` recorded before and restored after.
-- CI refuses a receipt that attests an older head: the staging re-sign comes before CI can go green.
-- A receipt whose panel then merged main: renew on the new head without a walk only if main brought files outside
-  the PR's perimeter; hand-resolved conflicts are PR code → short re-sign.
+## Merge and release
 
-## Heavy and local queue (this device's memory)
-
-- Panels take turns themselves, with no PM message: `scripts/coda.sh prendi <name> <pesante|locale|giro> <GB>` in the
-  same command that starts the run, `coda.sh lascia <name>` when it ends. The script reads free RAM at that moment,
-  lets heavy runs overlap while RAM allows, keeps one local stack and one browser walk at a time, and waits up to
-  30 min. The PM puts the profile's GB for each type in `testo-comune.md`.
-- `pesante` = full test suites (pytest, the phase gate, vitest on many files), whole-frontend tsc/lint/build,
-  `pnpm install`, a Serena CLI index, a push whose hook runs suites; `locale` = a container/Supabase stack; `giro` =
-  a browser walk (dedicated Chrome + preview) for its whole length.
-- The PM reads `scripts/coda.sh stato` only when the owner asks about memory, when a «NON PRESO» `SERVE` arrives
-  (then it decides: pause a run, reorder, wait), or at its checkpoint.
-- Heavy runs are for panels past the owner's go. Before it a panel only reads and gathers (no edits, commits or
-  test runs); the one exception is «go setup»: the PM's ok to create its worktree (below).
-- Local stack: only the services the tests need (ask why for each); list running containers first (other projects'
-  containers come back with the runtime); at release stop the runtime the way the profile says. Never a command that
-  kills a VM other panels share (on Windows `wsl --shutdown`, `wsl -t`).
-- Windows with WSL: RAM short and no run in `scripts/coda.sh stato` → `scripts/libera_wsl.sh` before pausing a panel or
-  closing anything. WSL keeps the files its tests read as cache (6.9 GB seen); the script gives it back in about 30 s
-  and stops nothing, so any panel may run it.
-- Chrome: one per panel that walks, on a port the PM assigns from the profile's list, own `--user-data-dir`; the panel
-  checks the port's owner before any CDP command and closes its Chrome by its own PID. No free port → the walk
-  waits. To free memory the PM asks a panel to close its own Chrome; the owner's default-profile Chrome is never
-  touched.
-- A panel without a worktree never reads code on the main checkout (its local main is stale): on the PM's «go setup»
-  it creates its worktree from `origin/main` and copies `.serena/cache` from a sibling worktree, one panel at a time,
-  no edits before the owner's go.
-- Other projects' sessions come after Quotan; they ask before Docker, suites or a push with a
-  suite hook; their containers are stopped with `docker stop`, never `rm`.
-
-## Quality bar (relay to panels, check on their receipts)
-
-`/ship` every step; `real-testing` with perimeter, every new branch, failing paths, fresh breaker with named attack
-classes. A frontend change needs a browser walk (Vercel preview of the same SHA, or a local build on a `coda.sh` turn).
-OS-only red tests (the same failure on main on this OS, none of the hits in the panel's files) don't block: named in
-the gate note. Paid runs: declared to the PM with a `SERVE ok spesa <cost>` line before they start, within the week's cap. Defects found → the
-panel fixes test-first and re-queues.
+- Each finished piece goes into main by itself, in a small PR, when its panel says «PR #m pronta»: reviewed, breaker held,
+  LOCAL real-test receipt on the head. No staging per PR: staging, its receipt and production belong to the weekly train.
+- The owner types the yes, in the panel's chat or yours, for that PR. Typed to you → you mark it ready and queue it with
+  `merge_gate.py` of the `shipol` skill. Watch the queue until merged, and stop at the first red check, not only at «merged».
+- Several works in one PR only when the owner asks: the PM opens the draft from the first finished branch, the panels merge
+  theirs into it, the last one in proves the whole.
+- Before the train: what is in main and not released, the migrations in order, the defects that must not go out. Anyone with
+  the right can release on any day: nothing half done enters main.
+- Staging is one slot. A panel deploys there only on your «go <PR>», and `scripts/stato_staging.sh` says who holds it.
 
 ## What only the owner can do
 
 | Item | Why |
 |---|---|
-| Merge yes | Typed by him in the panel's session (or the PM's, then the PM merges via `merge_gate.py`). Never relayed. |
-| Accepting MERGEABLE-CON-GAP | Each gap with risk and a recommendation. |
-| Production | Only on the PM's go + his yes: migrations first, then backend, on main HEAD. A read-only prod query asks the PM first. |
-| Deleting data, new credentials, his SSH key | Ask; the team's stop cases apply. |
-| A panel «waiting» in `ListAgents` | Blocked on a question in its own session: tell him to answer there. |
+| Merge yes, accepting a gap | Typed by them, for that PR. Each gap with its risk and your advice. |
+| Production | Their yes + yours: migrations, then backend, then site, on main HEAD. A read-only prod query asks the PM first. |
+| Paid runs, deleting data or folders, closing PRs, credentials, ssh | Ask, with the cost or the list. |
+| The go after a panel's first brief | Typed in its chat. A priority or a PM message is not a go. |
 
-## When a panel needs the owner
+## The machine
 
-1. One line to the PM: «quotan-n: SERVE @<owner> <what> #n (3 words)». The PM tells the owner at once in one plain
-   Italian line naming the panel; urgent (a panel blocked, a merge yes, a staging/prod problem) also as a push
-   notification: urgent things always reach him through the PM.
-2. In its own session: the ⚠️ identification line, then the whole question with context, a simple explanation in
-   Italian, a concrete example. The PM never answers for the owner.
-
-## Diagnose before blaming
+- Panels take heavy turns by themselves with `scripts/coda.sh`; you read `coda.sh stato` when the owner asks, on a «NON
+  PRESO», or at a checkpoint. RAM short with no run in the queue on Windows → `scripts/libera_wsl.sh` before pausing anyone.
+- Give each panel that walks its own Chrome port from the profile. The owner's Chrome, Warp and other panels' processes are
+  never closed; other projects' sessions come after Quotan and their containers are stopped, never removed.
+- `scripts/censimento.sh` (minutes) is for the weekly cleanup only.
 
 | Symptom | First check |
 |---|---|
 | runs `startup_failure`, CI «queued», no `.github` change | `githubstatus.com` (in `stato_staging.sh`) |
-| every CI test job skipped | the first step «real-test receipt» refuses a receipt older than the head |
-| a `db`-marked test «covered by CI» | it is not: `-m "not db"`; only the pre-push catalogue runs them |
-| a CI job fails only between 00:00 and 01:00 Rome | UTC vs Europe/Rome date in the code or the test |
-| a time from `gh` | UTC; Rome = UTC+1 (+2 in summer) |
+| every CI job skipped | the PR is a draft: «SUCCESS» there says nothing about the tests |
+| queue jobs red with no test failed | the self-hosted runner dropped: dequeue, cancel the old run, queue the same head |
+| a CI job fails only between 00:00 and 01:00 Rome | UTC vs Europe/Rome; times from `gh` are UTC |
 | a script gets 403 «error code 1010» | Cloudflare blocks python-urllib's User-Agent: set one |
-| Serena hangs >2 min | own pyright tree, then own TS tree, then Serena's API in a separate process, then `/mcp` by the owner |
-| RAM short on Windows, `vmmemWSL` at several GB, no container and no suite running | WSL's file cache, not a run: `scripts/libera_wsl.sh` |
-| a panel's Chrome freezes | a heavy run beside it (a suite, the container VM): pause the walk, let the run end |
+| Serena hangs >2 min | the panel's own pyright tree, then its TS tree, then Serena's API in a separate process, then `/mcp` by the owner |
+| a panel's Chrome freezes | a heavy run beside it: pause the walk |
 
-## Messages
+## End of the PM day (and before a `/clear`)
 
-To panels: English, one instruction per message, prefixed «<your session name> (PM):». The PM's own shell commands
-print at most ~20 lines (`gh … --json … -q`, `| tail -n 20`): everything printed is re-read at every wake-up. To the owner: Italian, plain, no
-English jargon, `#n` with 3 words of topic, lists or tables of at most 3 short columns, one question at the end.
-
-## End of the PM day (and the checkpoint before a `/clear`)
-
-Handoff `_polaris/team/<owner>/handoff/<date>-pm[-<HHMM>].md` through `/end`, signed with your session name:
-each panel with its lane and its last PARTO/FATTA/SERVE line, the queues, shipped (verified), open threads with their exact
-state, the owner's pending decisions, the next session's first commands, rules learned.
+Handoff `_polaris/team/<owner>/handoff/<date>-pm[-<HHMM>].md` through `/end`, signed with your session name: the roadmap line;
+each panel with its short name, branch and last line; shipped (verified); open threads; the owner's pending decisions; next
+session's first commands; the whole `novita_filoni.sh` line with `since` = the last check, every open lane included.
 
 ## Common mistakes
 
 | Mistake | What happened |
 |---|---|
-| Message to a session still in `/start` | It landed before the panel had a lane. |
-| A second PM next to a live one | It judged the live PM «this morning's, left half done», proposed its own split and asked to close it: the panels' state and the queues that PM holds were at stake. |
-| A heavy run next to a browser walk | Free RAM fell under the walk's needs, the Chrome froze, the walk restarted. |
-| Closing every Chrome | The owner's own Chrome closed too. |
-| Relaying a panel's fact unchecked | One of three «facts» was wrong. |
+| Proposing the panels from the handoff and the cockpit alone | A work due that very day was in no lane and came out only when the owner asked for last week's roadmap. |
+| Sizing the week on a holiday week | The owner sent the plan back twice. |
+| A second PM next to a live one | It proposed its own split and asked to close the first. |
 | Telling a panel a priority counts as its go | Panels started without the owner seeing their briefs. |
-| A fresh panel reading code on the main checkout | It read code 40 commits old. |
-| «tell me when…» in PM messages, acks, «heavy go» by message | 5–18/12: 148 of 507 PM messages asked for reports; 386 heavy-queue messages; ≈1,040 panel messages of ≈1,300 chars re-read 4–5 times each at a 190–320k context: 63% of the PM's tokens. |
-| Re-telling the owner a panel's progress | He had already read it in the panel. |
+| Relaying a panel's fact unchecked | One of three «facts» was wrong. |
+| Watching the queue only for «merged» | A red check went unseen for 45 minutes. |
+| Closing every Chrome, or a heavy run beside a walk | The owner's Chrome closed; the walk froze and restarted. |
