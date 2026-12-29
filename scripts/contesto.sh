@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # How big is this session's context right now? Read from Claude Code's status-line file, no model call.
-# Usage: contesto.sh [threshold_k]   (default 150) → «contesto 212k token · SOPRA 150k: …» or «contesto 91k token».
+# Usage: contesto.sh [threshold_k]   (default 500) → «contesto 612k token · SOPRA 500k: …» or «contesto 91k token».
 # The file is %TEMP%\claude-statusline-<session id>.json, written by the owner's status line after every turn;
 # PM_STATUSLINE_FILE overrides it. No file → «contesto: non lo so». Test: scripts/test_contesto.sh
 set -uo pipefail
-SOGLIA="${1:-150}"
+SOGLIA="${1:-500}"
 F="${PM_STATUSLINE_FILE:-${TEMP:-${TMPDIR:-/tmp}}/claude-statusline-${CLAUDE_CODE_SESSION_ID:-none}.json}"
 k=$(python3 - "$F" <<'EOF' 2>/dev/null
 import json, sys

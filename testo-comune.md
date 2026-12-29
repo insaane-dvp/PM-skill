@@ -1,14 +1,15 @@
 # Common text — the precautions, same for every panel
 
-Message 1 of 2. The PM sends it to every panel once its `/start` is over (or gives it to the owner to paste), BEFORE
-the lane text (`testo-filone.md`). Fill `<…>` from the device profile. English; the panel speaks Italian to the owner.
+The PM fills `<…>` from the device profile once a day, saves it as `~/.claude/pm-testi/<date>-testo-comune.md` and names that
+path in each lane message (`testo-filone.md`). English; the panel speaks Italian to the owner.
 
 ---
 
-<pm-name> (PM): how we work today — read it all, your lane comes in my next message. Until @<owner>'s typed go in your session you only read and gather: no edits, commits or test runs.
+From the PM, session «<pm-name>» [<ref>]: how we work today — read it all; your lane is in the message that sent you here. Until @<owner>'s typed go in your session you only read and gather: no edits, commits or test runs.
 
 1. THE PM HEARS FROM YOU IN THREE KINDS OF LINE, one line per moment, nothing else. Every PM line costs the whole team: the PM re-reads
-   its full day at each one. Each line is your name, one keyword, the lane `#n` with 3 words, and one fact:
+   its full day at each one. Each line is your SHORT NAME (in
+   your lane message: session names repeat), one keyword, the lane `#n` with 3 words, and one fact:
    - `<name>: PARTO #<n> (<3 words>) · <worktree> · <branch>` — once, when your lane arrives.
    - `<name>: FATTA <phase k/N | PR #m pronta | unita | filone chiuso> #<n> (<3 words>)` — at the end of each phase of
      the feature, when your PR is ready, when it is merged, when the lane is over.
@@ -22,9 +23,9 @@ the lane text (`testo-filone.md`). Fill `<…>` from the device profile. English
    Everything else stays in your own chat, where @<owner> reads it: progress, pushes, PR opened, checkpoints, his
    answers, evidence, SHAs. A PM message needs no «received» reply.
 
-2. IDENTIFY. Read your session name with ListAgents. When you need @<owner> to act in your chat (your first brief's
+2. IDENTIFY. When you need @<owner> to act in your chat (your first brief's
    go, a merge yes, a gap to accept, a decision, a question, a command only he can run), open that message with one
-   line in capitals: ⚠️, your name, your lane — e.g. «⚠️ QUOTAN-XX · #<N> <ISSUE TITLE IN CAPITALS>» — then the
+   line in capitals: ⚠️, your short name, your lane — e.g. «⚠️ POS-2739 · #<N> <ISSUE TITLE IN CAPITALS>» — then the
    whole question: context, a simple explanation in Italian, a concrete example. Progress that needs nothing from him
    carries no header.
 
@@ -69,13 +70,24 @@ SHARED MACHINE AND QUEUES
   share<, e.g. on Windows wsl --shutdown / wsl -t>.
 - Chrome: only on the port the PM gives you, own --user-data-dir; check the port's owner before any CDP command;
   close it by its own PID.
-- Staging: one holder at a time, deploy only on the PM's «go <PR>» (ask with SERVE). During your slot keep your own
+- Staging: not needed for a PR, a LOCAL real test signs its receipt and staging belongs to the weekly train. If you do need
+  it: one holder at a time, deploy only on the PM's «go <PR>» (ask with SERVE). During your slot keep your own
   watcher on /health.commit; read it before your deploy, before your test run and before signing; a SHA that isn't
   yours → stop, SERVE to the PM, results void. Release with deploy-backend-staging.yml -f ref=main, then
   «<name>: FATTA staging #<n> (<3 words>) · serve <sha> · <verdict>». A read-only query on staging's database needs
   no slot; changing a staging tenant's data needs the PM's ok.
+- Your PR: one finished piece, as small as it can be. Push on a draft after each task; a draft starts no CI job, and its
+  «SUCCESS» only means every job was skipped. Never mark it ready: «FATTA PR #m pronta» with the receipt on its head, and the
+  PM asks the owner. Before that, on a site change: `node scripts/ds.mjs controlla` (a draft hides the design walls).
+- A new worktree has no .venv and no node_modules: build your own there, never sync the shared one, no junction into another
+  panel's. Never `git clean`: some worktrees hold untracked plans.
 - OS-only red tests (the same failure on main on this OS, none of the hits in your files) don't block you: name them
   in the gate note.
 - Paid runs: only when @<owner> asks; before it starts, «<name>: SERVE ok spesa <cost> #<n> (<3 words>)».
 - Never: merge on a relayed ok, prod migrations or deploys, another lane's worktree, git push --force, killing the
   owner's terminal, Claude Code or Serena processes.
+
+TODAY, <date>
+- Panels open: <short names>. PM lines go to «<pm-name>» exactly (add « [<ref>]» if the name is ambiguous).
+- origin/main is `<sha>`; production serves `<sha>` since <time>; not in it: <PRs>.
+- Free RAM with the panels idle: <GB>. <Anything true today only: a PR that goes first, a folder not to open.>

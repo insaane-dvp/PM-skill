@@ -7,9 +7,13 @@ fail=0
 bad() { echo "FAIL $*"; fail=1; }
 riga() { printf '{"context_window":{"current_usage":{"input_tokens":%s,"cache_creation_input_tokens":%s,"cache_read_input_tokens":%s,"output_tokens":900}}}' "$1" "$2" "$3" > "$T/s.json"; }
 
+riga 2 5000 607000
+out="$(PM_STATUSLINE_FILE="$T/s.json" bash "$HERE/contesto.sh" 2>&1)"
+echo "$out" | grep -q '^contesto 612k token · SOPRA 500k' || bad "612k must be over the default threshold of 500k: $out"
+
 riga 2 5000 207000
 out="$(PM_STATUSLINE_FILE="$T/s.json" bash "$HERE/contesto.sh" 2>&1)"
-echo "$out" | grep -q '^contesto 212k token · SOPRA 150k' || bad "212k must be over the default threshold: $out"
+[ "$out" = "contesto 212k token" ] || bad "212k is under the default threshold and must print only the size: $out"
 
 riga 2 1000 90000
 out="$(PM_STATUSLINE_FILE="$T/s.json" bash "$HERE/contesto.sh" 2>&1)"
