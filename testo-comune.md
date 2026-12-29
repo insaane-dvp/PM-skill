@@ -76,7 +76,8 @@ SHARED MACHINE AND QUEUES
   yours → stop, SERVE to the PM, results void. Release with deploy-backend-staging.yml -f ref=main, then
   «<name>: FATTA staging #<n> (<3 words>) · serve <sha> · <verdict>». A read-only query on staging's database needs
   no slot; changing a staging tenant's data needs the PM's ok.
-- Your PR: one finished piece, as small as it can be. Push on a draft after each task; a draft starts no CI job, and its
+- Your PR: your own draft, one finished piece; when the day has a combined PR, your branch is merged into it as the PM's
+  message says. Push on the draft after each task; a draft starts no CI job, and its
   «SUCCESS» only means every job was skipped. Never mark it ready: «FATTA PR #m pronta» with the receipt on its head, and the
   PM asks the owner. Before that, on a site change: `node scripts/ds.mjs controlla` (a draft hides the design walls).
 - A new worktree has no .venv and no node_modules: build your own there, never sync the shared one, no junction into another

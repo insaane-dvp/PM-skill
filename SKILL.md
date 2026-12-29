@@ -106,12 +106,14 @@ relayed yes: that one waits for them, you neither press the panel nor do the ref
 
 ## Merge and release
 
-- Each finished piece goes into main by itself, in a small PR, when its panel says «PR #m pronta»: reviewed, breaker held,
-  LOCAL real-test receipt on the head. No staging per PR: staging, its receipt and production belong to the weekly train.
+- How many PRs a day go ready is the team's rule of the moment, written in today's common text. While it is one a day: the PM
+  opens the day's combined PR as a draft from the first finished branch, each panel opens its own draft and merges its branch
+  into the combined one, the last one in proves the whole on the final head. It carries everything finished that day, at least
+  5–6 issues or defects: small ones are given to free panels to fill it. Docs-only PRs go apart, as soon as they are green.
+- Ready means: reviewed, breaker held, LOCAL real-test receipt on the head. No staging per PR: staging, its receipt and
+  production belong to the weekly train.
 - The owner types the yes, in the panel's chat or yours, for that PR. Typed to you → you mark it ready and queue it with
   `merge_gate.py` of the `shipol` skill. Watch the queue until merged, and stop at the first red check, not only at «merged».
-- Several works in one PR only when the owner asks: the PM opens the draft from the first finished branch, the panels merge
-  theirs into it, the last one in proves the whole.
 - Before the train: what is in main and not released, the migrations in order, the defects that must not go out. Anyone with
   the right can release on any day: nothing half done enters main.
 - Staging is one slot. A panel deploys there only on your «go <PR>», and `scripts/stato_staging.sh` says who holds it.
@@ -155,6 +157,7 @@ session's first commands; the whole `novita_filoni.sh` line with `since` = the l
 |---|---|
 | Proposing the panels from the handoff and the cockpit alone | A work due that very day was in no lane and came out only when the owner asked for last week's roadmap. |
 | Sizing the week on a holiday week | The owner sent the plan back twice. |
+| Reading an owner's passing remark as a rule dropped | Three panels were told «one PR a day» was over, then told back: ask once before passing on a change to a rule agreed with others. |
 | A second PM next to a live one | It proposed its own split and asked to close the first. |
 | Telling a panel a priority counts as its go | Panels started without the owner seeing their briefs. |
 | Relaying a panel's fact unchecked | One of three «facts» was wrong. |
