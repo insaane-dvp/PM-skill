@@ -85,6 +85,7 @@ holidays, and lists per day everything that runs in parallel.
 | `PARTO #n …` | Note it. No reply. |
 | `FATTA …` | Note it. Reply only with the next piece, a merge or a cleanup. |
 | `SERVE @owner …` | `scripts/pannelli.sh <branch word>` prints the panel's question: bring it whole, with your advice, and a push. |
+| `SERVE ok sulle lacune …` | The panel stands still before signing. Read its recap whole (`scripts/pannelli.sh <branch word>`), then one line back that names the PR: «ok, sign with these <k> gaps», or which ones to close first. In doubt, bring it to the owner. |
 | `SERVE` staging, conflict, block, spend, prod read | Act, then one line back: the go, the wait and why, or the fix. A spend needs the owner's yes, read in that panel's transcript or typed to you. |
 
 Anything else gets no reply and no relay. A message to a panel is in English, starts with «<your session name> (PM):» and
@@ -110,7 +111,8 @@ relayed yes: that one waits for them, you neither press the panel nor do the ref
   opens the day's combined PR as a draft from the first finished branch, each panel opens its own draft and merges its branch
   into the combined one, the last one in proves the whole on the final head. It carries everything finished that day, at least
   5–6 issues or defects: small ones are given to free panels to fill it. Docs-only PRs go apart, as soon as they are green.
-- Ready means: reviewed, breaker held, LOCAL real-test receipt on the head. No staging per PR: staging, its receipt and
+- Ready means: reviewed, breaker held, gaps recapped and ok'd by the owner or by you BEFORE the signature, LOCAL real-test
+  receipt on the head. No staging per PR: staging, its receipt and
   production belong to the weekly train.
 - The owner types the yes, in the panel's chat or yours, for that PR. Typed to you → you mark it ready and queue it with
   `merge_gate.py` of the `shipol` skill. Watch the queue until merged, and stop at the first red check, not only at «merged».
@@ -122,7 +124,7 @@ relayed yes: that one waits for them, you neither press the panel nor do the ref
 
 | Item | Why |
 |---|---|
-| Merge yes, accepting a gap | Typed by them, for that PR. Each gap with its risk and your advice. |
+| Merge yes, accepting a gap | Typed by them, for that PR. Each gap with its risk and your advice. Your ok on a panel's gaps lets it sign, it never replaces this yes. |
 | Production | Their yes + yours: migrations, then backend, then site, on main HEAD. A read-only prod query asks the PM first. |
 | Paid runs, deleting data or folders, closing PRs, credentials, ssh | Ask, with the cost or the list. |
 | The go after a panel's first brief | Typed in its chat. A priority or a PM message is not a go. |

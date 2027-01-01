@@ -55,6 +55,18 @@ From the PM, session «<pm-name>» [<ref>]: how we work today — read it all; y
    perimeter, every new branch, failing paths and a fresh breaker with named attack classes. A frontend change needs
    a browser walk.
 
+7. GAPS: STOP BEFORE YOU SIGN. Walk, review and breaker done, and before you write the real-test receipt, list the gaps:
+   everything not proven, not fixed or left out, the ones already on main or already in a bead too.
+   - No gap → sign and go on.
+   - One gap or more → no receipt, no «FATTA PR #m pronta». Write the recap in your own chat, ⚠️ line first: one row per
+     gap with what the Impresa sees, how bad and how often, new or already on main, and your advice (close it now, with
+     the time it takes, or accept it). Then send «<name>: SERVE ok sulle lacune prima della firma #<n> (<3 words>) ·
+     <k> lacune» and stop.
+   - Go on only with the ok: typed by @<owner> in your chat, or in a PM message that names the PR. For this step the PM's
+     ok counts as theirs (@<owner>'s rule, 01/01/2027). Gaps to close → close them, then a new recap.
+   - The receipt lists exactly the gaps of the recap. A gap found after the ok → recap and ok again.
+   - The ok on the gaps is not the merge yes: that one only @<owner> types.
+
 SHARED MACHINE AND QUEUES
 - Heavy runs take their turn with the queue script, never with a PM message:
   `bash ~/.claude/skills/pm-pannelli/scripts/coda.sh prendi <name> <type> <GB>` in the same command that starts the
@@ -78,8 +90,8 @@ SHARED MACHINE AND QUEUES
   no slot; changing a staging tenant's data needs the PM's ok.
 - Your PR: your own draft, one finished piece; when the day has a combined PR, your branch is merged into it as the PM's
   message says. Push on the draft after each task; a draft starts no CI job, and its
-  «SUCCESS» only means every job was skipped. Never mark it ready: «FATTA PR #m pronta» with the receipt on its head, and the
-  PM asks the owner. Before that, on a site change: `node scripts/ds.mjs controlla` (a draft hides the design walls).
+  «SUCCESS» only means every job was skipped. Never mark it ready: gaps recapped and ok'd (point 7), then
+  «FATTA PR #m pronta» with the receipt on its head, and the PM asks the owner. Before that, on a site change: `node scripts/ds.mjs controlla` (a draft hides the design walls).
 - A new worktree has no .venv and no node_modules: build your own there, never sync the shared one, no junction into another
   panel's. Never `git clean`: some worktrees hold untracked plans.
 - OS-only red tests (the same failure on main on this OS, none of the hits in your files) don't block you: name them
