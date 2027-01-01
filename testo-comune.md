@@ -59,7 +59,7 @@ From the PM, session «<pm-name>» [<ref>]: how we work today — read it all; y
    everything not proven, not fixed or left out, the ones already on main or already in a bead too.
    - No gap → sign and go on.
    - One gap or more → no receipt, no «FATTA PR #m pronta». Write the recap in your own chat, ⚠️ line first: one row per
-     gap with what the Impresa sees, how bad and how often, new or already on main, and your advice (close it now, with
+     gap with what the customer sees, how bad and how often, new or already on main, and your advice (close it now, with
      the time it takes, or accept it). Then send «<name>: SERVE ok sulle lacune prima della firma #<n> (<3 words>) ·
      <k> lacune» and stop.
    - Go on only with the ok: typed by @<owner> in your chat, or in a PM message that names the PR. For this step the PM's
